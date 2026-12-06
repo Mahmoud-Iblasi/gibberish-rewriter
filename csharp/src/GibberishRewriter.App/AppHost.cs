@@ -164,7 +164,8 @@ internal sealed class AppHost : IDisposable
         }
         _loaded = true;
 
-        var resolution = LayoutPairResolver.Resolve(_config.LatinLayout, _config.ArabicLayout, LayoutReader.InstalledWithKeyA());
+        var resolution = LayoutPairResolver.Resolve(
+            _config.LatinLayout, _config.ArabicLayout, LayoutReader.InstalledWithKeyA(), UserLayouts.Read());
         if (resolution.Pair is not { } pair)
         {
             Disable(resolution.Error!);

@@ -106,6 +106,50 @@ def test_two_explicit_values_need_no_key_a_at_all():
     assert result.error is None
 
 
+PHANTOM = (
+    (0x04090409, "a"),
+    (0x04012C01, "ش"),
+    (0x08090809, "a"),
+    (0x04090809, "a"),
+)
+"""What GetKeyboardLayoutList holds after a resume: the user's two layouts plus the .DEFAULT en-GB pair."""
+
+OWN = frozenset({0x04090409, 0x04012C01})
+
+
+def test_auto_prefers_the_users_own_layouts_over_the_ones_windows_loaded_for_the_sign_in_screen():
+    result = resolve("auto", "auto", PHANTOM, OWN)
+    assert result.pair == LayoutPair(ENGLISH, ARABIC)
+    assert result.error is None
+
+
+def test_auto_without_the_users_layouts_counts_every_loaded_layout():
+    """Today's behaviour, and the reason for the user's list: three Latin layouts are loaded."""
+    assert resolve("auto", "auto", PHANTOM).error == LAYOUTS_NOT_FOUND
+
+
+def test_auto_falls_back_to_all_loaded_layouts_for_a_script_the_user_list_does_not_cover():
+    """Only English is in the user's list, so Arabic is chosen from everything that is loaded."""
+    result = resolve("auto", "auto", USER_LAYOUTS, frozenset({ENGLISH}))
+    assert result.pair == LayoutPair(ENGLISH, ARABIC)
+
+
+def test_a_user_layout_that_is_not_loaded_changes_nothing():
+    result = resolve("auto", "auto", USER_LAYOUTS, frozenset({GERMAN, ENGLISH, ARABIC}))
+    assert result.pair == LayoutPair(ENGLISH, ARABIC)
+
+
+def test_two_latin_layouts_the_user_really_has_still_ask_for_explicit_values():
+    result = resolve("auto", "auto", ((GERMAN, "a"), *USER_LAYOUTS), frozenset({GERMAN, ENGLISH, ARABIC}))
+    assert result.pair is None
+    assert result.error == LAYOUTS_NOT_FOUND
+
+
+def test_an_explicit_value_is_checked_against_the_loaded_layouts_and_not_the_users_list():
+    result = resolve("08090809", "auto", PHANTOM, OWN)
+    assert result.pair == LayoutPair(0x08090809, ARABIC)
+
+
 def test_the_texts_are_the_ones_the_c_sharp_app_shows():
     """app_messages holds them, as AppMessages.cs does; the resolver must not word them itself."""
     assert LAYOUTS_NOT_FOUND == (

@@ -52,4 +52,52 @@ public class LayoutPairResolverTests
     [Fact]
     public void The_same_layout_twice_is_rejected() =>
         Assert.Equal(AppMessages.LayoutsSame, LayoutPairResolver.Resolve("04090409", "04090409", UserLayouts).Error);
+
+    /// <summary>What GetKeyboardLayoutList returns after a resume through the lock screen: the user's two layouts
+    /// plus two en-GB layouts that Windows loaded from the sign-in screen.</summary>
+    private static readonly (uint Hkl, string KeyA)[] Phantom =
+        [(English, "a"), (Arabic, "ش"), (0x08090809, "a"), (0x04090809, "a")];
+
+    private static readonly HashSet<uint> Own = [English, Arabic];
+
+    [Fact]
+    public void Auto_picks_from_the_users_own_layouts_when_others_were_loaded_too()
+    {
+        var result = LayoutPairResolver.Resolve("auto", "auto", Phantom, Own);
+        Assert.Equal(new LayoutPair(English, Arabic), result.Pair);
+        Assert.Null(result.Error);
+    }
+
+    [Fact]
+    public void Auto_without_the_users_layouts_still_sees_the_phantom_layouts_as_ambiguous()
+    {
+        var result = LayoutPairResolver.Resolve("auto", "auto", Phantom);
+        Assert.Null(result.Pair);
+        Assert.Equal(AppMessages.LayoutsNotFound, result.Error);
+    }
+
+    [Fact]
+    public void Auto_falls_back_to_all_loaded_layouts_of_a_script_the_user_has_none_of() =>
+        Assert.Equal(
+            new LayoutPair(English, Arabic),
+            LayoutPairResolver.Resolve("auto", "auto", UserLayouts, new HashSet<uint> { English }).Pair);
+
+    [Fact]
+    public void Auto_ignores_user_layouts_that_are_not_loaded() =>
+        Assert.Equal(
+            new LayoutPair(English, Arabic),
+            LayoutPairResolver.Resolve("auto", "auto", UserLayouts, new HashSet<uint> { German, English, Arabic }).Pair);
+
+    [Fact]
+    public void Auto_with_two_Latin_layouts_the_user_really_has_asks_for_explicit_values()
+    {
+        var result = LayoutPairResolver.Resolve(
+            "auto", "auto", [(German, "a"), .. UserLayouts], new HashSet<uint> { German, English, Arabic });
+        Assert.Null(result.Pair);
+        Assert.Equal(AppMessages.LayoutsNotFound, result.Error);
+    }
+
+    [Fact]
+    public void An_explicit_value_ignores_the_users_list() =>
+        Assert.Equal(new LayoutPair(0x08090809, Arabic), LayoutPairResolver.Resolve("08090809", "auto", Phantom, Own).Pair);
 }

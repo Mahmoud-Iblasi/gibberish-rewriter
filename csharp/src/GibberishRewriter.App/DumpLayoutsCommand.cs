@@ -25,7 +25,8 @@ internal static class DumpLayoutsCommand
             config = result.Config!;
         }
 
-        var resolution = LayoutPairResolver.Resolve(config.LatinLayout, config.ArabicLayout, LayoutReader.InstalledWithKeyA());
+        var resolution = LayoutPairResolver.Resolve(
+            config.LatinLayout, config.ArabicLayout, LayoutReader.InstalledWithKeyA(), UserLayouts.Read());
         if (resolution.Pair is not { } pair)
         {
             errors.WriteLine(resolution.Error);

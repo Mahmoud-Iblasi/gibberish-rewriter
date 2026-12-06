@@ -21,7 +21,16 @@ from gibberish_rewriter.core.text_converter import TextConverter
 from gibberish_rewriter.core.word_list import WordList
 
 from gibberish_rewriter.app import app_messages
-from gibberish_rewriter.win import autostart, foreground, hkl, layout_pair_resolver, layout_reader, start_notice, win32
+from gibberish_rewriter.win import (
+    autostart,
+    foreground,
+    hkl,
+    layout_pair_resolver,
+    layout_reader,
+    start_notice,
+    user_layouts,
+    win32,
+)
 from gibberish_rewriter.win.action_worker import ActionWorker, caps_lock_is_on
 from gibberish_rewriter.app.app_log import AppLog
 from gibberish_rewriter.win.clipboard_owner_window import ClipboardOwnerWindow
@@ -199,7 +208,10 @@ class AppHost:
             self._loaded = True
 
             resolution = layout_pair_resolver.resolve(
-                self._config.latin_layout, self._config.arabic_layout, layout_reader.installed_with_key_a()
+                self._config.latin_layout,
+                self._config.arabic_layout,
+                layout_reader.installed_with_key_a(),
+                user_layouts.read(),
             )
             pair = resolution.pair
             current = self._slot

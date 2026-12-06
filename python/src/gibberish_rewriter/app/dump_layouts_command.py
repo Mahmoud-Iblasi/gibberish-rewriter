@@ -13,7 +13,7 @@ from gibberish_rewriter.core.config import ConfigParser
 from gibberish_rewriter.core.key_names import KeyNames
 
 from gibberish_rewriter.app import app_messages
-from gibberish_rewriter.win import hkl, layout_pair_resolver, layout_reader
+from gibberish_rewriter.win import hkl, layout_pair_resolver, layout_reader, user_layouts
 from gibberish_rewriter.win.layout_reader import DeadKeyError
 
 
@@ -36,7 +36,7 @@ def run(shared_folder: str, config_text: str | None, output_path: str, errors: T
         config = result.config
 
     resolution = layout_pair_resolver.resolve(
-        config.latin_layout, config.arabic_layout, layout_reader.installed_with_key_a()
+        config.latin_layout, config.arabic_layout, layout_reader.installed_with_key_a(), user_layouts.read()
     )
     if resolution.pair is None:
         print(resolution.error, file=errors)

@@ -79,7 +79,7 @@ Settings are per PC: each one creates its own config file on first start. Copy `
 }
 ```
 
-`"auto"` picks the one Latin and the one Arabic layout installed. With more than one of either, give 8-digit HKL codes such as `"04090409"` and `"04012C01"`; `GibberishRewriter.exe --dump-layouts out.json` shows what the app reads from Windows.
+`"auto"` picks the one Latin and the one Arabic layout in your Windows language list (Settings → Time & language → Language & region). It ignores layouts that Windows loads only for the sign-in screen, which can show up after the PC wakes from sleep. If your list has no Latin (or no Arabic) layout loaded, it looks at every loaded layout instead. With more than one of either in your list, give 8-digit HKL codes such as `"04090409"` and `"04012C01"`; `GibberishRewriter.exe --dump-layouts out.json` shows what the app reads from Windows.
 
 Logs: `%APPDATA%\GibberishRewriter\logs\csharp.log` or `python.log`, rolled over at 1 MB.
 
